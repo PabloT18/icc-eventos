@@ -8,11 +8,13 @@ const commit =
   "local";
 
 const config: NextConfig = {
+  allowedDevOrigins: ["172.16.250.10", "birds-utah-colony-under.trycloudflare.com", "localhost:3000/"],
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
     NEXT_PUBLIC_BUILD_COMMIT: commit,
   },
   async headers() {
+
     return [
       {
         source: "/:path*",
