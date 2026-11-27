@@ -13,7 +13,8 @@ const commit =
 const config: NextConfig = {
   basePath,
   allowedDevOrigins: ["172.16.250.10",
-    "pins-graham-closer-discipline.trycloudflare.com",
+    "tea.ups.edu.ec",
+    "tea.ups.edu.ec/eventos",
     "localhost:3001/"],
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
