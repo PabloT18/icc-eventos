@@ -4,6 +4,10 @@ import dynamic from "next/dynamic";
 const Scanner = dynamic(() => import("@/components/Scanner"), { ssr: false });
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "local";
 const BUILD_COMMIT = process.env.NEXT_PUBLIC_BUILD_COMMIT ?? "dev";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+
 type Event = {
   id: string;
   name: string;
@@ -24,7 +28,7 @@ type Scan = {
 };
 type Row = Record<string, string | boolean | number | null>;
 async function api(path: string, body?: unknown) {
-  const r = await fetch("/api/" + path, {
+  const r = await fetch(`${basePath}/api/${path}`, {
     method: body ? "POST" : "GET",
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,

@@ -2,13 +2,19 @@ import type { NextConfig } from "next";
 import packageJson from "./package.json";
 
 const version = process.env.NEXT_PUBLIC_APP_VERSION ?? packageJson.version;
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const commit =
   process.env.NEXT_PUBLIC_BUILD_COMMIT ??
   process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ??
   "local";
 
 const config: NextConfig = {
-  allowedDevOrigins: ["172.16.250.10", "birds-utah-colony-under.trycloudflare.com", "localhost:3000/"],
+  basePath,
+  allowedDevOrigins: ["172.16.250.10",
+    "pins-graham-closer-discipline.trycloudflare.com",
+    "localhost:3001/"],
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
     NEXT_PUBLIC_BUILD_COMMIT: commit,
