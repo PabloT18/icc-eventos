@@ -481,7 +481,7 @@ export default function Home() {
                       </button>
                       <a
                         className="button secondary"
-                        href={"/api/export?event=" + event.id}
+                        href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/export?event=${encodeURIComponent(event.id)}`}
                       >
                         Descargar CSV para Excel
                       </a>
