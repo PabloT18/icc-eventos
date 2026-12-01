@@ -158,6 +158,98 @@ La base Neon ya está migrada, por lo que no ejecutes otra migración si Vercel 
 
 El repositorio incluye CI de tipos, pruebas y compilación. Cloudflare y Neon requieren cuentas externas y configuración; el repositorio no crea dichas cuentas. El nivel gratuito tiene límites: medir CPU/tamaño del Worker y consumo de base antes de comprometer un evento. Si el paquete excede el límite gratuito, no contratar automáticamente: revisar tamaño o usar frontend estático más API ligera. No se garantiza servicio ilimitado gratuito.
 
+## Despliege en ICC Eventos en Ubuntu (tea)
+
+### Panorama actual
+
+| Componente | Configuración |
+|---|---|
+| Proyecto Next.js | `/opt/icc-eventos` |
+| Servicio systemd | `icc-eventos.service` |
+| Unidad del servicio | `/etc/systemd/system/icc-eventos.service` |
+| Variables usadas por systemd | `/etc/icc-eventos.env` |
+| Variables locales de Next y del script de invitaciones | `/opt/icc-eventos/.env.local` |
+| Puerto interno | `127.0.0.1:18081` |
+| Ruta pública | `https://tea.ups.edu.ec/eventos` |
+| Nginx | Recibe en `8080` y envía `/eventos/` a Next en `18081` |
+
+`NEXT_PUBLIC_BASE_PATH=/eventos` se incorpora durante la compilación. Mantén `APP_BASE_URL=https://tea.ups.edu.ec/eventos` en los archivos de variables correspondientes para que el script genere invitaciones con la ruta pública.
+
+La validación del origen debe comparar el encabezado del navegador con el origen extraído de `APP_BASE_URL`:
+
+```ts
+const allowedOrigin = (() => {
+  try {
+    return new URL(process.env.APP_BASE_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+```
+
+Y dentro de `handle`:
+
+```ts
+if (req.headers.get("origin") !== allowedOrigin)
+  throw new AppError("Origen no autorizado", 403);
+```
+
+Así se compara `https://tea.ups.edu.ec` con el encabezado `Origin`, sin perder `/eventos` de la URL base usada para invitaciones. `allowedDevOrigins` no resuelve esta validación de producción.
+
+### Compilar y relanzar después de cambiar el código
+
+```bash
+cd /opt/icc-eventos
+npm run build
+sudo systemctl restart icc-eventos
+```
+
+Ejecuta `npm run build` como `usrlala`, propietario del proyecto y de `.next`.
+
+### Arrancar el servicio
+
+Para arrancarlo ahora:
+
+```bash
+sudo systemctl start icc-eventos
+```
+
+Para habilitarlo al inicio de Ubuntu y arrancarlo ahora:
+
+```bash
+sudo systemctl enable --now icc-eventos
+```
+
+Si solo cambiaste `/etc/icc-eventos.env`, no necesitas compilar; reinicia para que systemd cargue las nuevas variables:
+
+```bash
+sudo systemctl restart icc-eventos
+```
+
+Si modificaste el archivo de unidad, recarga systemd y reinicia:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart icc-eventos
+```
+
+### Verificar
+
+```bash
+sudo systemctl status icc-eventos --no-pager -l
+sudo journalctl -u icc-eventos -n 60 --no-pager
+curl -i http://127.0.0.1:18081/eventos/api/auth/mode
+curl -i -H 'Host: tea.ups.edu.ec' \
+  http://127.0.0.1:8080/eventos/api/auth/mode
+```
+
+Si solo cambiaste código de Next o variables, no necesitas recargar Nginx. Si editaste su configuración, primero valida y luego recarga:
+
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
 ## Comprobantes
 
 Habilitar la variable global y la casilla del evento. Configurar en GitHub Actions la variable `APP_BASE_URL` y el secreto `CRON_SECRET`. El workflow de correo procesa hasta cinco pendientes cada quince minutos; también puede ejecutarse manualmente. GitHub puede retrasar tareas programadas. Para volumen alto, aumentar la frecuencia/lotes tras verificar cuotas o integrar una cola.

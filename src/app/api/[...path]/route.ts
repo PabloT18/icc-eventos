@@ -21,9 +21,20 @@ const json = (v: unknown, status = 200) =>
   NextResponse.json(v, { status, headers: { "Cache-Control": "no-store" } });
 async function handle(req: NextRequest) {
   const path = req.nextUrl.pathname.replace("/api/", "");
+
+  const configuredBaseUrl = process.env.APP_BASE_URL ?? "";
+  const allowedOrigin = (() => {
+    try {
+      return new URL(configuredBaseUrl).origin;
+    } catch {
+      return "";
+    }
+  })();
+
+
   try {
     if (req.method === "POST") {
-      if (req.headers.get("origin") !== process.env.APP_BASE_URL)
+      if (req.headers.get("origin") !== allowedOrigin)
         throw new AppError("Origen no autorizado", 403);
       if (!req.headers.get("content-type")?.includes("application/json"))
         throw new AppError("Formato inválido", 415);
@@ -200,8 +211,8 @@ async function handle(req: NextRequest) {
                   csvCell(
                     k.endsWith("_at") && r[k]
                       ? new Date(r[k]).toLocaleString("es-EC", {
-                          timeZone: "America/Guayaquil",
-                        })
+                        timeZone: "America/Guayaquil",
+                      })
                       : r[k],
                   ),
                 )

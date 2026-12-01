@@ -15,7 +15,10 @@ const config: NextConfig = {
   allowedDevOrigins: ["172.16.250.10",
     "tea.ups.edu.ec",
     "tea.ups.edu.ec/eventos",
-    "localhost:3001/"],
+    "localhost:3001/",
+    "localhost:3001",
+    "127.0.0.1"
+  ],
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
     NEXT_PUBLIC_BUILD_COMMIT: commit,
